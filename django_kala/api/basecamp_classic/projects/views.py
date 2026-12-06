@@ -37,7 +37,7 @@ class ProjectsView(APIView):
         """
         Return an xml version of all of the companies.
         """
-        return Response({'projects': Project.objects.all().prefetch_related(), 'request_user': request.user})
+        return Response({'projects': request.user.get_projects().prefetch_related(), 'request_user': request.user})
 
     def post(self, request, format=None):
         if not request.user.is_superuser:
@@ -67,7 +67,7 @@ class ProjectView(APIView):
         """
         Return a project by pk.
         """
-        project = get_object_or_404(Project, pk=pk)
+        project = get_object_or_404(request.user.get_projects(), pk=pk)
         return Response({'projects': project, 'request_user': request.user})
 
 
@@ -88,7 +88,7 @@ class PeopleView(APIView):
         """
         Return a list of all users for a specific project.
         """
-        project = get_object_or_404(Project, pk=pk)
+        project = get_object_or_404(request.user.get_projects(), pk=pk)
         return Response({'users': project.clients.all(), 'request_user': request.user})
 
 
@@ -110,7 +110,7 @@ class CategoriesView(APIView):
         """
         Return an xml version of all of the companies.
         """
-        project = get_object_or_404(Project, pk=pk)
+        project = get_object_or_404(request.user.get_projects(), pk=pk)
         return Response({'categories': project.category_set.all().prefetch_related(), 'request_user': request.user})
 
     def post(self, request, pk, format=None):
@@ -143,8 +143,8 @@ class DocumentsView(APIView):
         """
         Return an xml version of all of the companies.
         """
-        project = get_object_or_404(Project, pk=pk)
-        return Response({'documents': project.document_set.all().prefetch_related(), 'request_user': request.user})
+        project = get_object_or_404(request.user.get_projects(), pk=pk)
+        return Response({'documents': project.get_documents(request.user).prefetch_related(), 'request_user': request.user})
 
     def post(self, request, pk, format=None):
         if not request.user.is_superuser:
